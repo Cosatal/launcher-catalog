@@ -21,7 +21,10 @@ New-Item -ItemType Directory -Force $tmp | Out-Null
 $json = Join-Path $tmp 'launcher.json'
 [IO.File]::WriteAllText($json, (ConvertTo-Json -InputObject ([ordered]@{ version = $version; sha256 = $sha })))
 
+# « release not found » sur stderr est attendu la première fois : Windows PowerShell 5.1 en ferait une erreur fatale avec Stop.
+$ErrorActionPreference = 'Continue'
 gh release view launcher -R $Repository *> $null
+$ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE) {
     gh release create launcher -R $Repository --title launcher --notes "Dernière version du launcher (scripts/publish-launcher.ps1)."
     if ($LASTEXITCODE) { throw "échec de la création de la release 'launcher'" }
