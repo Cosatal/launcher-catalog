@@ -17,6 +17,13 @@ Ajouter **un seul fichier** `recipes/<projet>-<variante>.json` (voir `recipes/vi
 
 Vérifier localement : `pwsh scripts/check-recipe.ps1 recipes/<id>.json` et `pwsh tests/run-tests.ps1`.
 
+## Publier une nouvelle version du launcher
+
+1. Augmenter `<Version>` dans `launcher\Launcher.csproj` (ex. `1.0.0` → `1.0.1`).
+2. Lancer `scripts\publish-launcher.ps1` (depuis ce dépôt, `gh` connecté) : il compile le launcher et envoie
+   `Launcher.exe` + `launcher.json` (version, sha256) sur la release fixe `launcher`.
+3. Au démarrage suivant, les launchers plus anciens proposent la mise à jour (désactivable : `--no-update`).
+
 ## Licences
 
 Seules les sources sous licence libre sont acceptées : MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, MPL-2.0,

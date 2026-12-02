@@ -4,6 +4,7 @@
   "project": "Vesper",
   "description": "Pour cartes AMD Radeon RX 6000 / 7000 / 9000 uniquement (16 Go de mémoire vidéo, 32 Go de RAM, Resizable BAR activé). Ouvre VesperLauncher : vérifications du PC, préparation du cache, puis Play. Rendu natif 1440p.",
   "source": { "repo": "monte-alt/vesper", "ref": "v0.9.1" },
+  "gpu": ["AMD", "Radeon"],
   "license": "GPL-3.0",
   "get": { "releaseAsset": "Vesper-*-win64.zip", "exe": "VesperLauncher.exe" },
   "launch": "{exe}",

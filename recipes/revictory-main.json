@@ -4,6 +4,7 @@
   "project": "ReVIctory",
   "description": "Fork de VIctory pour cartes AMD RDNA 4, viseur 30 fps stables. Réglages par défaut de son scripts/play.ps1 (-Fast -Stream -SoftPages).",
   "source": { "repo": "ReTerryDavis/ReVIctory", "ref": "main" },
+  "gpu": ["AMD", "Radeon"],
   "license": "GPL-3.0",
   "get": {
     "build": { "command": "cargo build --locked --release -p victory", "output": "target\\release\\victory.exe" },
