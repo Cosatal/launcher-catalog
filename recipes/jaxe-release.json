@@ -1,0 +1,11 @@
+{
+  "id": "jaxe-release",
+  "name": "jaxe",
+  "project": "jaxe",
+  "description": "Couche de compatibilité réglée pour une cadence d'images stable. Ouvre la fenêtre de réglages de jaxe : choisir le dossier du jeu une fois, puis Play.",
+  "source": { "repo": "eikkapine/jaxe", "ref": "v2026.12.01.1" },
+  "license": "GPL-3.0",
+  "get": { "releaseAsset": "jaxe-*.zip", "exe": "jaxe.exe" },
+  "launch": "powershell -NoProfile -ExecutionPolicy Bypass -File \"{build}\\jaxe.ps1\"",
+  "profiles": { "recommandé": {} }
+}

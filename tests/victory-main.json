@@ -1,0 +1,21 @@
+{
+  "id": "victory-main",
+  "name": "VIctory (main)",
+  "project": "VIctory",
+  "description": "Build de référence, compilée depuis la branche main.",
+  "source": { "repo": "OWNER/VIctory", "ref": "main" },
+  "license": "GPL-3.0",
+  "get": {
+    "build": { "command": "cargo build --release --locked", "output": "target\\release\\victory.exe" },
+    "exe": "victory.exe"
+  },
+  "prepare": ["{exe} translate \"{jeu}\" --warm all --jobs {cores}"],
+  "launch": "{exe} run \"{jeu}\\America.exe\" --execute",
+  "profiles": {
+    "recommandé": { "VICTORY_PROFILE": "fast" },
+    "qualité": { "VICTORY_PROFILE": "quality" }
+  },
+  "variants": [
+    { "gpu": ["AMD", "Radeon"], "env": { "VICTORY_SHADER_OPT": "59" } }
+  ]
+}

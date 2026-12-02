@@ -1,0 +1,22 @@
+{
+  "id": "minivi-release",
+  "name": "MiniVI",
+  "project": "MiniVI",
+  "description": "Fork pour cartes de 8 Go de mémoire vidéo et 16 à 32 Go de RAM, NVIDIA ou AMD. Profil Series S, réglages de son Play-VIctory.cmd. F1 en jeu : réglages, F3 : statistiques.",
+  "source": { "repo": "Androtim/MiniVI", "ref": "v2026.12.02.10" },
+  "license": "GPL-3.0",
+  "get": { "releaseAsset": "MiniVI.exe", "exe": "MiniVI.exe" },
+  "launch": "{exe} run \"{jeu}\\game_scarlett_master.exe\" --console series-s --execute",
+  "profiles": {
+    "recommandé": {
+      "VICTORY_AMBIENT_AIR": "1.5", "VICTORY_TEXTURE_NO_WAIT": "1", "VICTORY_RELAY": "2", "VICTORY_WIDE_BACK": "1",
+      "VICTORY_CARD_REHASH_RUNS": "1", "VICTORY_JOIN_COPIES": "1", "VICTORY_INDIRECT_WINDOW": "1", "VICTORY_RELAY_COPY": "1",
+      "VICTORY_CARD_STEPS": "2", "VICTORY_INDIRECT_BATCH": "2", "VICTORY_MAP_THREADS": "1", "VICTORY_CARD_AWAKE": "1",
+      "VICTORY_SHOW_AFTER": "1", "VICTORY_AMBIENT": "0.8", "VICTORY_THIN": "1", "VICTORY_JOIN_PARTS": "8",
+      "VICTORY_UPLOAD_AHEAD": "1", "VICTORY_LEVELS_ON_DEMAND": "1", "VICTORY_CARD_BUFFERS_MIN_KB": "64", "VICTORY_LOG": "warn"
+    }
+  },
+  "variants": [
+    { "gpu": ["AMD", "Radeon"], "env": { "VICTORY_UPSCALER": "6" } }
+  ]
+}

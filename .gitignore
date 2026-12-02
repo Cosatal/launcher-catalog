@@ -1,0 +1,11 @@
+# Jamais de binaires ni de fichiers du jeu dans le dépôt (les builds vont dans les releases).
+out/
+*.zip
+*.exe
+*.pdb
+America.exe
+shadercache/
+shader_cache/
+*.shadercache
+index.json
+builds.json

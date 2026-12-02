@@ -1,0 +1,12 @@
+{
+  "id": "leila-release",
+  "name": "Leila",
+  "project": "Leila",
+  "description": "Launcher tout-en-un (DLSS, FSR 3, menu de mods F4). Ouvre la fenêtre de Leila : choisir le dossier du jeu une fois, puis Play ; il préchauffe les shaders lui-même.",
+  "source": { "repo": "tshadofr/Leila", "ref": "v1.0.0" },
+  "license": "GPL-3.0",
+  "get": { "releaseAsset": "leila.exe", "exe": "leila.exe" },
+  "launch": "{exe}",
+  "profiles": { "recommandé": {} },
+  "display": { "testedGpu": "RTX 2060 SUPER", "fps": 15 }
+}

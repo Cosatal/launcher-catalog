@@ -1,0 +1,106 @@
+name: build
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+concurrency: catalog   # un seul passage à la fois (index.json)
+
+permissions: {}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $items = foreach ($f in Get-ChildItem recipes -Filter *.json) {
+            ./scripts/check-recipe.ps1 $f.FullName
+            $r = Get-Content $f.FullName -Raw | ConvertFrom-Json
+            $ref = $r.source.ref
+            if ($ref -match '^[0-9a-f]{40}$') { $commit = $ref } else {
+              $lines = @(git ls-remote "https://github.com/$($r.source.repo)" $ref "$ref^{}")
+              if ($LASTEXITCODE -or -not $lines) { Write-Warning "$($f.Name) : ref '$ref' introuvable dans $($r.source.repo), ignorée"; continue }
+              $commit = (@($lines | Where-Object { $_ -match '\^\{\}$' }) + $lines)[0].Split("`t")[0]
+            }
+            $tag = "$($r.id)-$($commit.Substring(0, 7))"
+            gh release view $tag -R $env:GITHUB_REPOSITORY *> $null
+            if ($LASTEXITCODE -eq 0) { Write-Host "$tag déjà publiée"; continue }
+            Write-Host "$tag à construire"
+            @{ id = $r.id; commit = $commit }
+          }
+          $global:LASTEXITCODE = 0
+          "matrix=$(ConvertTo-Json -InputObject @{ include = @($items) } -Compress -Depth 5)" | Add-Content $env:GITHUB_OUTPUT
+          "count=$(@($items).Count)" | Add-Content $env:GITHUB_OUTPUT
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}   # lecture seule, retiré avant d'exécuter le code amont
+          ID: ${{ matrix.id }}
+          COMMIT: ${{ matrix.commit }}
+        run: ./scripts/build-one.ps1 $env:ID $env:COMMIT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.id }}
+          path: out/
+          if-no-files-found: error
+
+  publish:
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # aucun artefact si rien à construire ou tout a échoué
+        with:
+          path: out
+          merge-multiple: true
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+          $builds = @(foreach ($b in ($env:MATRIX | ConvertFrom-Json).include) {
+            $tag = "$($b.id)-$($b.commit.Substring(0, 7))"
+            $zip = "out/$tag.zip"
+            if (-not (Test-Path $zip)) { Write-Warning "$tag : pas d'artefact, entrée précédente conservée"; continue }
+            $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+            gh release create $tag $zip -R $env:GITHUB_REPOSITORY --title $tag --notes "sha256: $sha`ncommit: $($b.commit)"
+            if ($LASTEXITCODE) { Write-Warning "$tag : création de la release échouée"; continue }
+            @{ id = $b.id; tag = $tag; commit = $b.commit; sha256 = $sha; size = (Get-Item $zip).Length; date = $date }
+          })
+          ConvertTo-Json -InputObject $builds -Depth 5 | Set-Content builds.json
+          ./scripts/make-index.ps1 -BuildsFile builds.json -Repository $env:GITHUB_REPOSITORY

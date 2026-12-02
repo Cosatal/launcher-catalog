@@ -1,0 +1,15 @@
+{
+  "id": "nvictory-main",
+  "name": "NVIctory (main)",
+  "project": "NVIctory",
+  "description": "Fork pour cartes NVIDIA GeForce RTX, rendu Series X complet (4K) mais lent. Ouvre la fenêtre de NVIctory : choisir l'exe du jeu, la résolution, puis lancer. Processeur AVX2 et 32 Go de RAM requis.",
+  "source": { "repo": "n-romanovich/NVIctory", "ref": "main" },
+  "license": "GPL-3.0",
+  "get": {
+    "build": { "command": "set RUSTFLAGS=-C target-cpu=x86-64-v3&& cargo build --profile perf --locked -p victory", "output": "target\\perf\\victory.exe" },
+    "exe": "victory.exe"
+  },
+  "launch": "{exe} launcher",
+  "profiles": { "recommandé": {} },
+  "display": { "testedGpu": "RTX 5060 Ti 16 Go", "fps": 6 }
+}

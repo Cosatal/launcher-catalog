@@ -1,0 +1,12 @@
+{
+  "id": "foxhound-release",
+  "name": "foxhound",
+  "project": "foxhound",
+  "description": "Couche de compatibilité pensée d'abord pour les cartes NVIDIA RTX (AMD fonctionne, avec plus de défauts). Ouvre le launcher Foxhound : choisir le dossier du jeu une fois, puis Play. 32 Go de RAM recommandés.",
+  "source": { "repo": "readmet3xt-lab/foxhound", "ref": "v0.8.3" },
+  "license": "GPL-3.0",
+  "get": { "releaseAsset": "foxhound-windows-x64.zip", "exe": "Foxhound.exe" },
+  "launch": "{exe}",
+  "profiles": { "recommandé": {} },
+  "display": { "testedGpu": "NVIDIA RTX 12 Go", "fps": 25 }
+}
