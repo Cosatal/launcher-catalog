@@ -98,7 +98,7 @@ jobs:
             $zip = "out/$tag.zip"
             if (-not (Test-Path $zip)) { Write-Warning "$tag : pas d'artefact, entrée précédente conservée"; continue }
             $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-            gh release create $tag $zip -R $env:GITHUB_REPOSITORY --title $tag --notes "sha256: $sha`ncommit: $($b.commit)"
+            gh release create $tag $zip -R $env:GITHUB_REPOSITORY --title $tag --notes "sha256: $sha`ncommit: $($b.commit)" | Write-Host   # sinon l'URL affichée finit dans $builds
             if ($LASTEXITCODE) { Write-Warning "$tag : création de la release échouée"; continue }
             @{ id = $b.id; tag = $tag; commit = $b.commit; sha256 = $sha; size = (Get-Item $zip).Length; date = $date }
           })

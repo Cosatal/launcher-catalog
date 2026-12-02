@@ -25,6 +25,29 @@ if (-not $OldIndex) {
     }
 }
 
+# Dernière release <id>-<commit7> du catalogue, relue depuis GitHub (corps : "sha256: …" et "commit: …").
+function Find-Release($id) {
+    $all = gh release list -R $Repository --limit 1000 --json tagName,createdAt | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "impossible de lister les releases" }
+    $last = $all | Where-Object { $_.tagName -match "^$([regex]::Escape($id))-[0-9a-f]{7}$" } | Sort-Object createdAt -Descending | Select-Object -First 1
+    if (-not $last) { return $null }
+    $tag = $last.tagName
+    $rel = gh release view $tag -R $Repository --json body,assets,createdAt | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "impossible de lire la release $tag" }
+    $zip = $rel.assets | Where-Object name -eq "$tag.zip"
+    if ($rel.body -notmatch 'sha256: ([0-9a-f]{64})') { return $null }
+    $sha = $Matches[1]
+    if ($rel.body -notmatch 'commit: ([0-9a-f]{40})' -or -not $zip) { return $null }
+    [ordered]@{
+        tag    = $tag
+        url    = "https://github.com/$Repository/releases/download/$tag/$tag.zip"
+        sha256 = $sha
+        commit = $Matches[1]
+        date   = ([datetime]$rel.createdAt).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+        size   = [long]$zip.size
+    }
+}
+
 $old = @{}
 if ($OldIndex -and (Test-Path -LiteralPath $OldIndex)) {
     foreach ($e in (Read-Json $OldIndex).builds) { $old[$e.recipe.id] = $e.build }
@@ -46,6 +69,8 @@ $entries = foreach ($f in Get-ChildItem -LiteralPath $RecipesDir -Filter *.json 
         }
     } elseif ($old.ContainsKey($id)) {
         $build = $old[$id]   # build échouée ou inchangée : on garde l'entrée précédente
+    } elseif (-not $NoPublish -and ($build = Find-Release $id)) {
+        # release publiée mais absente de l'index (passage précédent interrompu) : reprise
     } else {
         continue             # jamais construite : absente de l'index
     }
