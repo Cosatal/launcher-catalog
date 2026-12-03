@@ -1,0 +1,91 @@
+{
+  "id": "mandy-dlss",
+  "name": "Leonida (mandy, DLSS)",
+  "project": "Leonida",
+  "description": "Runtime Direct3D 12 issu de VIctory, réglé comme le play-nvidia.ps1 par défaut : profil Series S, image 720p du jeu portée en 1080p par DLSS. Cartes NVIDIA RTX seulement. La compilation télécharge chez NVIDIA (github.com/NVIDIA/DLSS) les fichiers DLSS, sous licence NVIDIA, sans les redistribuer. L'installation traduit tous les shaders du jeu, puis chaque mise à jour refait les pipelines déjà vus en jeu : plusieurs minutes.",
+  "source": {
+    "repo": "ProjectLeonida/mandy",
+    "ref": "main"
+  },
+  "license": "GPL-3.0",
+  "gpu": [
+    "NVIDIA"
+  ],
+  "get": {
+    "build": {
+      "command": "set LEONIDA_DLSS_SDK=%CD%\\d3d12\\nvidia-sdk\\DLSS&& cd d3d12&& powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\get-nvidia-sdks.ps1 -NoStreamline&& cargo build --locked --profile diag -p leonida --features diagnostics,dlss,mimalloc",
+      "output": "d3d12\\target\\diag\\leonida.exe"
+    },
+    "exe": "leonida.exe"
+  },
+  "prepare": [
+    "cmd /c copy /y \"{build}\\..\\..\\sources\\mandy-dlss\\d3d12\\nvidia-sdk\\DLSS\\lib\\Windows_x86_64\\rel\\nvngx_dlss.dll\" \"{build}\"",
+    "{exe} shaders \"{jeu}\" --jobs {cores}",
+    "cmd /c if not exist \"%LOCALAPPDATA%\\leonida\\cache\\pipelines\" mkdir \"%LOCALAPPDATA%\\leonida\\cache\\pipelines\"",
+    "{exe} warm --used"
+  ],
+  "launch": "{exe} run \"{jeu}\\game_scarlett_master.exe\" --console series-s --execute",
+  "profiles": {
+    "recommandé": {
+      "LEONIDA_ACTIVATE_RAYS": "1",
+      "LEONIDA_AHEAD_SPLIT": "1",
+      "LEONIDA_ALIAS_DIRECT": "1",
+      "LEONIDA_AMBIENT": "0.8",
+      "LEONIDA_AMBIENT_AIR": "1.5",
+      "LEONIDA_AMBIENT_ALPHA": "4",
+      "LEONIDA_AMBIENT_MOST": "2",
+      "LEONIDA_BVH_MISS": "1",
+      "LEONIDA_CARD_AWAKE": "0",
+      "LEONIDA_CARD_BUFFERS_MB": "1536",
+      "LEONIDA_CARD_BUFFERS_MIN_KB": "64",
+      "LEONIDA_CARD_BUFFERS_MIN_MB": "1",
+      "LEONIDA_CARD_REHASH_RUNS": "1",
+      "LEONIDA_CARD_STEPS": "2",
+      "LEONIDA_COPY_SCOPED": "1",
+      "LEONIDA_D3D12_DRED": "faults",
+      "LEONIDA_DYNAMIC_SLOTS": "524288",
+      "LEONIDA_EARLY_DEPTH": "1",
+      "LEONIDA_FETCH_CHECK": "1",
+      "LEONIDA_FILL_TITLE": "1",
+      "LEONIDA_INDEX_HEAP_SPANS": "1",
+      "LEONIDA_INDIRECT_BATCH": "4",
+      "LEONIDA_INDIRECT_WINDOW": "1",
+      "LEONIDA_JOIN_COPIES": "1",
+      "LEONIDA_JOIN_PARTS": "8",
+      "LEONIDA_MAP_THREADS": "1",
+      "LEONIDA_MEMORY_MAP": "0",
+      "LEONIDA_NAN_SCRUB": "1",
+      "LEONIDA_PAIRED_FOR": "ae0deeafe219c15c,407eca669212d400,18d957e62926ed3e,5e3dd99e0f067aee,57f1b81de55c2842,02384a60fda6f2d0,339d476c267c03c7,39998898c90889b2,c042a10ed3428758,c85cb6bc1cd8e2ad,c80d02ddc38ef279,be6ce5d849d51127,922e1d0ee1e19a85,1f1fbd86759b3da2,0ffd3b911e35e7d0,71883e40620a567a,3c9d23fa83d63d43,4031c6c05fa7ec48,bc76c37f9fa3672b,0a5ecfee6b79e13b,d3e5b737ea7cc150,55d2bce91ec9abcc,f8f712930c606707,40bc5fd052acfdf4,294e7cdd91ebd1f1,b7953a05b189dfc1,a53a7977fe762268,be14e72d86362031,0a5d4f9047b3dce4,8dd8d739047fe557,12b0005a30bc18a9,2620618869072a85,eb9a057a81d18c42,89ed0b981f99573c,b2711644ca5566cc,0903802745985664,ce2378e5e8711aad,136986812880cead,3c196d81eca7ff15,acf14a70f37fb012,f79824724d8e2daf,f0aa2b1e79275592,c4183d3cbee28e8e,2e92491c2ae5472b",
+      "LEONIDA_PIPELINE_BOOK": "1",
+      "LEONIDA_PIPELINE_WAIT_MS": "10000",
+      "LEONIDA_PLACED_TITLE": "1",
+      "LEONIDA_PORT_DESCRIPTORS": "1",
+      "LEONIDA_PORT_GUARD": "1",
+      "LEONIDA_PORT_JOURNAL": "1",
+      "LEONIDA_QUICK_FIND_WINDOWS": "1",
+      "LEONIDA_REFLECT_MOST": "0.5",
+      "LEONIDA_RELAY": "2",
+      "LEONIDA_RELAY_COPY": "1",
+      "LEONIDA_RT_RESOLVE": "1",
+      "LEONIDA_SECTION_MB": "16",
+      "LEONIDA_SHOW_AFTER": "1",
+      "LEONIDA_SKIP_PIPELINES": "51e19585b4753814,aaabcd7a8ec90db8,9f3ecb8d133084bf,2a00e6082220d9a5",
+      "LEONIDA_STATIC_SAMPLERS_LINEAR": "PS_Composite",
+      "LEONIDA_STORE_BESIDE": "1",
+      "LEONIDA_SUBMIT_SENDER": "1",
+      "LEONIDA_TEXTURE_HASH_BACKOFF": "1",
+      "LEONIDA_TEXTURE_NO_WAIT": "0",
+      "LEONIDA_THIN": "1",
+      "LEONIDA_THIN_THREADS": "6",
+      "LEONIDA_TITLE_PRIORITIES": "0",
+      "LEONIDA_UPLOAD_AHEAD": "1",
+      "LEONIDA_UPSCALE": "dlss",
+      "LEONIDA_WC_NO_BACK": "1",
+      "LEONIDA_WIDE_BACK": "1"
+    }
+  },
+  "display": {
+    "testedGpu": "RTX 5070 (mesure du projet)",
+    "fps": 16
+  }
+}

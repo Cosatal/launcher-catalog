@@ -16,17 +16,21 @@
     "exe": "leonida.exe"
   },
   "prepare": [
-    "{exe} shaders \"{jeu}\" --jobs {cores}"
+    "{exe} shaders \"{jeu}\" --jobs {cores}",
+    "cmd /c if not exist \"%LOCALAPPDATA%\\leonida\\cache\\pipelines\" mkdir \"%LOCALAPPDATA%\\leonida\\cache\\pipelines\"",
+    "{exe} warm --used"
   ],
   "launch": "{exe} run \"{jeu}\\game_scarlett_master.exe\" --console series-x --execute",
   "profiles": {
     "recommandé": {
+      "LEONIDA_ACTIVATE_RAYS": "1",
       "LEONIDA_AHEAD_SPLIT": "1",
       "LEONIDA_ALIAS_DIRECT": "1",
       "LEONIDA_AMBIENT": "0.8",
       "LEONIDA_AMBIENT_AIR": "1.5",
       "LEONIDA_AMBIENT_ALPHA": "4",
       "LEONIDA_AMBIENT_MOST": "2",
+      "LEONIDA_BVH_MISS": "1",
       "LEONIDA_CARD_AWAKE": "0",
       "LEONIDA_CARD_BUFFERS_MB": "1536",
       "LEONIDA_CARD_BUFFERS_MIN_KB": "64",
@@ -50,6 +54,7 @@
       "LEONIDA_OUTPUT": "2560x1440",
       "LEONIDA_OWN_UPSCALER": "1",
       "LEONIDA_PAIRED_FOR": "ae0deeafe219c15c,407eca669212d400,18d957e62926ed3e,5e3dd99e0f067aee,57f1b81de55c2842,02384a60fda6f2d0,339d476c267c03c7,39998898c90889b2,c042a10ed3428758,c85cb6bc1cd8e2ad,c80d02ddc38ef279,be6ce5d849d51127,922e1d0ee1e19a85,1f1fbd86759b3da2,0ffd3b911e35e7d0,71883e40620a567a,3c9d23fa83d63d43,4031c6c05fa7ec48,bc76c37f9fa3672b,0a5ecfee6b79e13b,d3e5b737ea7cc150,55d2bce91ec9abcc,f8f712930c606707,40bc5fd052acfdf4,294e7cdd91ebd1f1,b7953a05b189dfc1,a53a7977fe762268,be14e72d86362031,0a5d4f9047b3dce4,8dd8d739047fe557,12b0005a30bc18a9,2620618869072a85,eb9a057a81d18c42,89ed0b981f99573c,b2711644ca5566cc,0903802745985664,ce2378e5e8711aad,136986812880cead,3c196d81eca7ff15,acf14a70f37fb012,f79824724d8e2daf,f0aa2b1e79275592,c4183d3cbee28e8e,2e92491c2ae5472b",
+      "LEONIDA_PIPELINE_BOOK": "1",
       "LEONIDA_PIPELINE_WAIT_MS": "10000",
       "LEONIDA_PLACED_TITLE": "1",
       "LEONIDA_PORT_DESCRIPTORS": "1",
@@ -60,8 +65,10 @@
       "LEONIDA_RELAY": "2",
       "LEONIDA_RELAY_COPY": "1",
       "LEONIDA_RENDER_SCALE_MIN": "0.75",
+      "LEONIDA_RT_RESOLVE": "1",
       "LEONIDA_SECTION_MB": "16",
       "LEONIDA_SHOW_AFTER": "1",
+      "LEONIDA_SKIP_PIPELINES": "51e19585b4753814,aaabcd7a8ec90db8,9f3ecb8d133084bf,2a00e6082220d9a5",
       "LEONIDA_STATIC_SAMPLERS_LINEAR": "PS_Composite",
       "LEONIDA_STORE_BESIDE": "1",
       "LEONIDA_SUBMIT_SENDER": "1",
