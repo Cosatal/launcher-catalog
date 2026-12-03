@@ -30,3 +30,10 @@ $allowed = 'MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'MPL-2.0', 'GPL-
 if (($r.license -replace '-(only|or-later)$', '') -cnotin $allowed) {
     Fail "licence '$($r.license)' non autorisée (autorisées : $($allowed -join ', '), suffixes -only/-or-later acceptés)"
 }
+# caches : dossiers que le launcher propose de vider (fenêtre « Espace disque ») ; il refuse tout chemin hors de
+# %LOCALAPPDATA%\<dossier>\<sous-dossier>.
+foreach ($c in @($r.caches | Where-Object { $null -ne $_ })) {
+    if ($c -notmatch '^%LOCALAPPDATA%(\\[^\\/:*?"<>|.][^\\/:*?"<>|]*){2,}$' -or $c -match '^%LOCALAPPDATA%\\(Clauncher|Microsoft|Temp|Packages)\\') {
+        Fail "caches : '$c' doit être de la forme %LOCALAPPDATA%\dossier\sous-dossier"
+    }
+}
