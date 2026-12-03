@@ -47,6 +47,11 @@ try {
     $e = Get-Error "$tmp/bad4/victory-main.json"
     Assert ($e -match 'latest') "source.ref latest refusé avec build ($e)"
 
+    # --- build-one : 'latest' non résolu refusé avant tout accès réseau ---
+    $anyId = (Get-ChildItem (Join-Path $root 'recipes') -Filter *.json | Select-Object -First 1).BaseName
+    $e = try { & (Join-Path $root 'scripts/build-one.ps1') $anyId ('a' * 40) 'latest'; $null } catch { "$_" }
+    Assert ($e -match 'latest') "build-one refuse -Ref latest non résolu ($e)"
+
     # --- make-index (hors ligne) ---
     $recipes = "$tmp/recipes"
     Write-Recipe $recipes (New-Sample)

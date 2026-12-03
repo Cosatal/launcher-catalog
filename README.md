@@ -13,7 +13,7 @@ Ajouter **un seul fichier** `recipes/<projet>-<variante>.json` (voir `recipes/vi
 - `source.repo` = `owner/repo` sur GitHub, `source.ref` = branche, tag ou commit ;
 - `get.build` (commande de compilation + chemin de l'exe produit) **ou** `get.releaseAsset`
   (motif du nom d'un asset de la release amont ; dans ce cas `source.ref` doit être le tag de cette release,
-  ou `latest` pour suivre la dernière release amont hors prerelease : le CI la résout à chaque passage) ;
+  ou `latest` pour suivre la dernière release amont hors prerelease et brouillon : le CI la résout à chaque passage) ;
 - au moins un profil dans `profiles` (le premier est le profil recommandé).
 
 Vérifier localement : `pwsh scripts/check-recipe.ps1 recipes/<id>.json` et `pwsh tests/run-tests.ps1`.

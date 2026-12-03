@@ -52,6 +52,8 @@ if ($r.get.build) {
         $exeSrc = $assets[0].FullName
     }
 }
+# Plus aucun appel gh après ce point : jeton retiré avant de toucher au contenu amont.
+Remove-Item Env:GH_TOKEN, Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
 if (-not $r.get.build) {
     if (-not (Test-Path -LiteralPath $exeSrc -PathType Leaf)) { throw "exe introuvable : $exeSrc" }
     if ($mirror) { Copy-Item (Join-Path $mirror '*') $stage -Recurse }
