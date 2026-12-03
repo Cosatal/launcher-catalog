@@ -3,7 +3,7 @@
   "name": "MiniVI",
   "project": "MiniVI",
   "description": "Fork pour cartes de 8 Go de mémoire vidéo et 16 à 32 Go de RAM, NVIDIA ou AMD. Profil Series S, réglages de son Play-VIctory.cmd. F1 en jeu : réglages, F3 : statistiques.",
-  "source": { "repo": "Androtim/MiniVI", "ref": "v2026.12.02.10" },
+  "source": { "repo": "Androtim/MiniVI", "ref": "v2026.12.03.05" },
   "license": "GPL-3.0",
   "get": { "releaseAsset": "MiniVI.exe", "exe": "MiniVI.exe" },
   "launch": "{exe} run \"{jeu}\\game_scarlett_master.exe\" --console series-s --execute",
