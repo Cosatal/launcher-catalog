@@ -38,6 +38,20 @@ try {
     Write-Recipe "$tmp/ok1" $r
     Assert ($null -eq (Get-Error "$tmp/ok1/victory-main.json")) 'suffixe -or-later accepté'
 
+    $r = New-Sample; $r.source.ref = 'latest'; $r.get.PSObject.Properties.Remove('build'); $r.get | Add-Member releaseAsset 'victory.exe'
+    Write-Recipe "$tmp/ok2" $r
+    Assert ($null -eq (Get-Error "$tmp/ok2/victory-main.json")) 'source.ref latest accepté avec releaseAsset'
+
+    $r = New-Sample; $r.source.ref = 'latest'   # l'exemple est une recette build
+    Write-Recipe "$tmp/bad4" $r
+    $e = Get-Error "$tmp/bad4/victory-main.json"
+    Assert ($e -match 'latest') "source.ref latest refusé avec build ($e)"
+
+    # --- build-one : 'latest' non résolu refusé avant tout accès réseau ---
+    $anyId = (Get-ChildItem (Join-Path $root 'recipes') -Filter *.json | Select-Object -First 1).BaseName
+    $e = try { & (Join-Path $root 'scripts/build-one.ps1') $anyId ('a' * 40) 'latest'; $null } catch { "$_" }
+    Assert ($e -match 'latest') "build-one refuse -Ref latest non résolu ($e)"
+
     # --- make-index (hors ligne) ---
     $recipes = "$tmp/recipes"
     Write-Recipe $recipes (New-Sample)

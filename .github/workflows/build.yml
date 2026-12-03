@@ -31,6 +31,12 @@ jobs:
             ./scripts/check-recipe.ps1 $f.FullName
             $r = Get-Content $f.FullName -Raw | ConvertFrom-Json
             $ref = $r.source.ref
+            if ($ref -ceq 'latest') {
+              # dernière release amont hors prerelease et brouillon (API releases/latest), puis son tag
+              $ref = "$(gh release view -R $r.source.repo --json tagName -q .tagName)"
+              if ($LASTEXITCODE -or $ref -notmatch '^[A-Za-z0-9_.][A-Za-z0-9_./-]*$') { Write-Warning "$($f.Name) : aucune release exploitable dans $($r.source.repo), ignorée"; continue }
+              Write-Host "$($f.Name) : latest = $ref"
+            }
             if ($ref -match '^[0-9a-f]{40}$') { $commit = $ref } else {
               $lines = @(git ls-remote "https://github.com/$($r.source.repo)" $ref "$ref^{}")
               if ($LASTEXITCODE -or -not $lines) { Write-Warning "$($f.Name) : ref '$ref' introuvable dans $($r.source.repo), ignorée"; continue }
@@ -40,7 +46,7 @@ jobs:
             gh release view $tag -R $env:GITHUB_REPOSITORY *> $null
             if ($LASTEXITCODE -eq 0) { Write-Host "$tag déjà publiée"; continue }
             Write-Host "$tag à construire"
-            @{ id = $r.id; commit = $commit }
+            @{ id = $r.id; commit = $commit; ref = $ref }   # ref résolue : build-one télécharge l'asset de CE tag
           }
           $global:LASTEXITCODE = 0
           "matrix=$(ConvertTo-Json -InputObject @{ include = @($items) } -Compress -Depth 5)" | Add-Content $env:GITHUB_OUTPUT
@@ -64,7 +70,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}   # lecture seule, retiré avant d'exécuter le code amont
           ID: ${{ matrix.id }}
           COMMIT: ${{ matrix.commit }}
-        run: ./scripts/build-one.ps1 $env:ID $env:COMMIT
+          REF: ${{ matrix.ref }}
+        run: ./scripts/build-one.ps1 $env:ID $env:COMMIT $env:REF
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.id }}
