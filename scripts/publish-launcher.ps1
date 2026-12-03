@@ -1,18 +1,18 @@
 # Publie le launcher sur la release fixe 'launcher' : Launcher.exe + launcher.json { version, sha256 }.
-# Avant : augmenter <Version> dans launcher\Launcher.csproj.
+# Avant : augmenter <Version> dans src\Launcher\Launcher.csproj.
 param(
     [string]$Repository = 'Cosatal/launcher-catalog',
-    [string]$Root = (Split-Path (Split-Path $PSScriptRoot))   # dossier contenant launcher\
+    [string]$Root = (Split-Path (Split-Path $PSScriptRoot))   # dossier contenant src\Launcher\
 )
 $ErrorActionPreference = 'Stop'
 
-$csproj = Join-Path $Root 'launcher\Launcher.csproj'
+$csproj = Join-Path $Root 'src\Launcher\Launcher.csproj'
 $version = ([xml](Get-Content -LiteralPath $csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 if ($version -isnot [string] -or -not [version]::TryParse($version, [ref]$null)) { throw "<Version> introuvable ou invalide dans $csproj" }
 
-dotnet publish (Join-Path $Root 'launcher') -c Release
+dotnet publish (Join-Path $Root 'src\Launcher') -c Release
 if ($LASTEXITCODE) { throw "échec de dotnet publish" }
-$exe = Join-Path $Root 'launcher\bin\Release\net8.0-windows\win-x64\publish\Launcher.exe'
+$exe = Join-Path $Root 'src\Launcher\bin\Release\net8.0-windows\win-x64\publish\Launcher.exe'
 if (-not (Test-Path -LiteralPath $exe)) { throw "introuvable : $exe" }
 $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
 
