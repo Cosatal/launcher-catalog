@@ -1,0 +1,29 @@
+{
+  "id": "sixmoon-release",
+  "name": "sixmoon",
+  "project": "sixmoon",
+  "description": "Couche de compatibilité Xbox Series (fork de foxhound / VIctory) : DLSS, frame generation, menu F1, clavier-souris et launcher intégré. 32 Go de RAM recommandés. À l'installation, la traduction des shaders (15 à 20 min) ; ensuite Jouer lance directement la partie.",
+  "source": {
+    "repo": "srmooon/sixmoon",
+    "ref": "v1.1.7"
+  },
+  "license": "GPL-3.0",
+  "get": {
+    "releaseAsset": "sixmoon-*-windows.zip",
+    "exe": "sixmoon.exe"
+  },
+  "prepare": [
+    "{exe} play \"{jeu}\\game_scarlett_master.exe\" --preload-only"
+  ],
+  "launch": "{exe} play \"{jeu}\\game_scarlett_master.exe\"",
+  "profiles": {
+    "recommandé": {}
+  },
+  "caches": [
+    "%LOCALAPPDATA%\\sixmoon\\cache"
+  ],
+  "display": {
+    "testedGpu": "NVIDIA GeForce RTX",
+    "fps": 25
+  }
+}
