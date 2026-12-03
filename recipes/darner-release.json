@@ -1,0 +1,46 @@
+{
+  "id": "darner-release",
+  "name": "Darner",
+  "project": "Darner",
+  "description": "Émulateur pour cartes NVIDIA GeForce RTX, 32 Go de RAM et un SSD. Profil Series S avec les réglages de son Play-Darner.cmd. Au premier démarrage, il propose de télécharger les fichiers DLSS de NVIDIA. F1 en jeu : réglages.",
+  "source": {
+    "repo": "tyr0nsur/Darner",
+    "ref": "v2026.12.02.02"
+  },
+  "license": "GPL-3.0",
+  "gpu": [
+    "NVIDIA"
+  ],
+  "get": {
+    "releaseAsset": "darner.exe",
+    "exe": "darner.exe"
+  },
+  "launch": "{exe} run \"{jeu}\\game_scarlett_master.exe\" --console series-s --execute",
+  "profiles": {
+    "recommandé": {
+      "DARNER_AMBIENT_AIR": "1.5",
+      "DARNER_TEXTURE_NO_WAIT": "1",
+      "DARNER_RELAY": "2",
+      "DARNER_WIDE_BACK": "1",
+      "DARNER_CARD_REHASH_RUNS": "1",
+      "DARNER_JOIN_COPIES": "1",
+      "DARNER_INDIRECT_WINDOW": "1",
+      "DARNER_RELAY_COPY": "1",
+      "DARNER_CARD_STEPS": "2",
+      "DARNER_INDIRECT_BATCH": "2",
+      "DARNER_MAP_THREADS": "1",
+      "DARNER_CARD_AWAKE": "0",
+      "DARNER_SHOW_AFTER": "1",
+      "DARNER_AMBIENT": "0.8",
+      "DARNER_THIN": "1",
+      "DARNER_JOIN_PARTS": "8",
+      "DARNER_UPLOAD_AHEAD": "1",
+      "DARNER_LEVELS_ON_DEMAND": "1",
+      "DARNER_CARD_BUFFERS_MIN_KB": "64",
+      "DARNER_LOG": "warn"
+    }
+  },
+  "display": {
+    "testedGpu": "NVIDIA GeForce RTX"
+  }
+}
