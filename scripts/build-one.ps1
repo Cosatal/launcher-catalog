@@ -1,7 +1,8 @@
 # Prépare une recette au commit donné et produit out/<id>-<commit7>.zip (+ .sha256). SPEC.md §2.
 # releaseAsset : zip de l'exe amont. build : zip de la source (le launcher la compile chez le joueur).
-# Usage (CI, windows) : ./scripts/build-one.ps1 <id> <commit40>
-param([Parameter(Mandatory)][string]$Id, [Parameter(Mandatory)][string]$Commit)
+# Usage (CI, windows) : ./scripts/build-one.ps1 <id> <commit40> [<ref résolue>]
+# <ref résolue> = tag de release amont trouvé par l'étape plan ; obligatoire si source.ref vaut 'latest'.
+param([Parameter(Mandatory)][string]$Id, [Parameter(Mandatory)][string]$Commit, [string]$Ref)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
@@ -10,6 +11,9 @@ $recipeFile = Join-Path $root "recipes/$Id.json"
 & "$PSScriptRoot/check-recipe.ps1" $recipeFile
 $r = Get-Content -LiteralPath $recipeFile -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($Commit -notmatch '^[0-9a-f]{40}$') { throw "commit invalide : $Commit" }
+if (-not $Ref) { $Ref = $r.source.ref }
+if ($Ref -ceq 'latest') { throw "source.ref 'latest' : passer le tag résolu par l'étape plan" }
+if ($Ref -notmatch '^[A-Za-z0-9_.][A-Za-z0-9_./-]*$') { throw "ref invalide : $Ref" }
 $tag = "$Id-$($Commit.Substring(0, 7))"
 $tmp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { [IO.Path]::GetTempPath() }
 $src = Join-Path $tmp "src-$tag"
@@ -34,8 +38,8 @@ if ($r.get.build) {
     Copy-Item (Join-Path $src '*') $stage -Recurse -Force
     $mirror = $src   # même garde-fou « fichiers du jeu » que pour les zips amont
 } else {
-    # releaseAsset : source.ref doit être le tag de la release amont.
-    gh release download $r.source.ref -R $r.source.repo -p $r.get.releaseAsset -D $dl
+    # releaseAsset : $Ref est le tag de la release amont (source.ref, ou celui résolu pour 'latest').
+    gh release download $Ref -R $r.source.repo -p $r.get.releaseAsset -D $dl
     $assets = @(Get-ChildItem $dl -File)
     if ($assets.Count -ne 1) { throw "le motif '$($r.get.releaseAsset)' correspond à $($assets.Count) assets (1 attendu)" }
     if ($assets[0].Extension -eq '.zip') {
@@ -58,7 +62,7 @@ if (-not $r.get.build) {
 }
 @"
 https://github.com/$($r.source.repo)
-ref: $($r.source.ref)
+ref: $Ref
 commit: $Commit
 license: $($r.license)
 "@ | Set-Content (Join-Path $stage 'SOURCE.txt') -Encoding utf8

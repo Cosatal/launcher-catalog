@@ -23,6 +23,8 @@ $hasAsset = [bool]$r.get.releaseAsset
 $hasBuild = $null -ne $r.get.build
 if ($hasAsset -eq $hasBuild) { Fail "get doit contenir soit releaseAsset, soit build (exactement un des deux)" }
 if ($hasBuild -and (-not $r.get.build.command -or -not $r.get.build.output)) { Fail "get.build exige command et output" }
+# 'latest' = dernière release amont (hors prerelease), résolue par le CI : n'a de sens qu'avec releaseAsset.
+if ($r.source.ref -ceq 'latest' -and -not $hasAsset) { Fail "source.ref 'latest' n'est permis qu'avec get.releaseAsset" }
 if (@($r.profiles.PSObject.Properties).Count -lt 1) { Fail "profiles : au moins un profil" }
 
 $allowed = 'MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'MPL-2.0', 'GPL-2.0', 'GPL-3.0',
